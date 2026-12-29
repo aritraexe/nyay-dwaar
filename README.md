@@ -1,6 +1,15 @@
 # Nyay Dwaar
 
-A production-ready legal services, consultation, knowledge, and administrative platform built with **Next.js 15 (App Router, TypeScript)**, **Vanilla CSS Design Tokens**, **Three.js 3D architectural portal**, **Prisma ORM**, and **hardened RBAC/MFA security**.
+A production-ready legal services, consultation, knowledge, and administrative platform built with **Next.js 15 (App Router, TypeScript)**, **multi-direction Vanilla CSS Design Tokens (Dark Mode Default)**, **Three.js 3D architectural portal**, **Prisma ORM**, and **hardened RBAC/MFA security**.
+
+## Creative Directions (Switchable in Footer)
+All four client-review directions persist via `localStorage` and remain accessible inside the **Client Concept Preview** switcher in the footer:
+1. **01 · Modern Chambers (Default):** `Newsreader` + `Inter` + `JetBrains Mono` · Obsidian charcoal & burnished brass · Asymmetric photographic hero & 1px matrix index.
+2. **02 · Civic Broadsheet:** `Libre Baskerville` + `IBM Plex Sans` + `IBM Plex Mono` · Midnight navy & steel blue · Swiss masthead + 3-column triptych.
+3. **03 · Architectural Minimal:** `Lora` + `Manrope` · Smoked espresso-basalt & terracotta clay · Centered panoramic hero & card grid.
+4. **04 · Sovereign Folio (v1 Preserved):** `Cormorant Garamond` + `Plus Jakarta Sans` · Mineral forest-slate & oxblood · Preserves original v1 layout & interactive 3D gateway portal.
+
+Dark mode is the default across all four directions; visitors can toggle Light/Dark anytime from the header or footer switcher.
 
 ## Quick Start (Local Development)
 ```bash

@@ -75,7 +75,7 @@ export function AdminConsole({ initialUser }: { initialUser: AdminUser }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   const hasPerm = (perm: string) =>
     initialUser.roleKey === "SUPER_ADMIN" || initialUser.permissions.includes(perm);

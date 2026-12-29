@@ -175,7 +175,7 @@ model SiteSettings {
   socialLinksJson       String   @default("{}")
   logoLightUrl          String   @default("/images/nyay-dwaar-mark.svg")
   logoDarkUrl           String   @default("/images/nyay-dwaar-mark.svg")
-  defaultTheme          String   @default("light") // light | dark
+  defaultTheme          String   @default("dark") // dark | light
   allowThemeToggle      Boolean  @default(true)
   bciGateEnabled        Boolean  @default(true)
   bciComplianceMode     String   @default("STRICT") // STRICT | REVIEW_PENDING

@@ -230,14 +230,7 @@ export function ServiceFolioIndex({
         </div>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))",
-          borderLeft: "1px solid var(--rule-hairline)",
-          borderTop: "1px solid var(--rule-hairline)",
-        }}
-      >
+      <div className="nd-service-grid">
         {filtered.map((svc) => (
           <Link
             key={svc.id}

@@ -1,3 +1,4 @@
+import { DirectionSwitcher } from "./DirectionSwitcher";
 import Link from "next/link";
 import styles from "./SiteChrome.module.css";
 import { Locale, localePath, UiDictionary } from "@/lib/i18n";
@@ -120,7 +121,10 @@ export function SiteFooter({
           </div>
         </div>
 
-        <div className={styles.footerBottom}>
+        {/* Client Creative Direction & Layout Concept Switcher */}
+        <DirectionSwitcher />
+
+        <div className={styles.footerBottom} style={{ marginTop: "2rem", borderTop: "1px solid var(--rule-on-dark)" }}>
           <div style={{ maxWidth: "70ch" }}>
             <p style={{ margin: "0 0 0.35rem" }}>
               © {new Date().getUTCFullYear()} {dict.footer.copyright}

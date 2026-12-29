@@ -23,7 +23,7 @@ export async function getPublicSiteSettings() {
       socialLinksJson: "{}",
       logoLightUrl: "/images/nyay-dwaar-mark.svg",
       logoDarkUrl: "/images/nyay-dwaar-mark.svg",
-      defaultTheme: "light",
+      defaultTheme: "dark",
       allowThemeToggle: true,
       bciGateEnabled: true,
       bciComplianceMode: "STRICT",

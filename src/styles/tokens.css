@@ -1,85 +1,265 @@
 /* ============================================================
-   NYAY DWAAR — DESIGN SYSTEM TOKENS
-   Creative Direction: "The Sovereign Folio & Monolith Portal"
-   Palette: Unbleached Archival Linen · Dholpur Sandstone ·
-            Mineral Forest-Slate · Aged Bronze · Judicial Oxblood
+   NYAY DWAAR — MULTI-DIRECTION DESIGN SYSTEM TOKENS
+   Dark Mode is DEFAULT across all 4 client-switchable directions.
+   Directions:
+     1. chambers   (DEFAULT) — Modern Chambers (Newsreader + Inter + JetBrains Mono)
+     2. broadsheet           — Civic Broadsheet (Libre Baskerville + IBM Plex Sans)
+     3. sandstone            — Architectural Minimal (Lora + Manrope)
+     4. folio                — Sovereign Folio v1 Preserved (Cormorant + Jakarta)
    ============================================================ */
 
-:root {
-  /* Light Theme — Archival Daylight */
-  --bg-canvas: #f5f1e9;
-  --bg-surface: #ece5d8;
-  --bg-surface-deep: #e2d8c6;
-  --bg-elevated: #faf8f4;
-  --bg-ink-band: #161d1a;
-  --bg-ink-surface: #1f2824;
+/* Base structural defaults (Modern Chambers — Dark Mode Default) */
+:root,
+[data-direction="chambers"] {
+  /* Dark Palette (Default) — Obsidian Slate & Burnished Brass */
+  --bg-canvas: #0b0d0f;
+  --bg-surface: #12161a;
+  --bg-surface-deep: #07090b;
+  --bg-elevated: #171c22;
+  --bg-ink-band: #07090b;
+  --bg-ink-surface: #111519;
+  --header-bg: rgba(11, 13, 15, 0.99);
 
-  --ink-primary: #171d1a;
-  --ink-secondary: #414944;
-  --ink-muted: #5e655f;
-  --ink-on-dark: #f2ece0;
-  --ink-on-dark-muted: #b7b2a6;
+  --ink-primary: #f2f2ef;
+  --ink-secondary: #bcc3cb;
+  --ink-muted: #8a94a0;
+  --ink-on-dark: #f2f2ef;
+  --ink-on-dark-muted: #a6afb9;
 
-  --accent-primary: #7a2e2a;       /* Judicial Oxblood Seal */
-  --accent-primary-hover: #5e221f;
-  --accent-soft: rgba(122, 46, 42, 0.08);
-  --accent-brass: #8c6335;         /* Aged Sandstone Bronze */
-  --accent-brass-light: #c8a273;
+  --accent-primary: #c6a266;       /* Restrained Burnished Brass */
+  --accent-primary-hover: #d8b880;
+  --accent-on-primary: #0b0d0f;
+  --accent-soft: rgba(198, 162, 102, 0.13);
+  --accent-brass: #c6a266;
+  --accent-brass-light: #d7ba86;
 
-  --status-ok: #285741;
-  --status-ok-bg: rgba(40, 87, 65, 0.1);
-  --status-warn: #8a561e;
-  --status-warn-bg: rgba(138, 86, 30, 0.11);
-  --status-err: #8e2824;
-  --status-err-bg: rgba(142, 40, 36, 0.1);
+  --status-ok: #5ec196;
+  --status-ok-bg: rgba(94, 193, 150, 0.13);
+  --status-warn: #e2b068;
+  --status-warn-bg: rgba(226, 176, 104, 0.13);
+  --status-err: #e07d79;
+  --status-err-bg: rgba(224, 125, 121, 0.13);
 
-  --rule-hairline: rgba(23, 29, 26, 0.14);
-  --rule-strong: rgba(23, 29, 26, 0.34);
-  --rule-on-dark: rgba(242, 236, 224, 0.16);
-  --focus-ring: #7a2e2a;
+  --rule-hairline: rgba(242, 242, 239, 0.1);
+  --rule-strong: rgba(242, 242, 239, 0.24);
+  --rule-on-dark: rgba(242, 242, 239, 0.11);
+  --focus-ring: #c6a266;
 
-  /* Typography Stacks (Latin + Devanagari + Gurmukhi) */
-  --font-display: "Cormorant Garamond", "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Gurmukhi", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Professional Typography — Upright Optical Editorial + Crisp Neo-Grotesque */
+  --font-display: "Newsreader", "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", "Noto Sans Gurmukhi", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Type Scale */
+  /* Modern Tightened Scale */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-md: 1.125rem;
-  --text-lg: clamp(1.25rem, 1.8vw, 1.55rem);
-  --text-xl: clamp(1.65rem, 2.8vw, 2.45rem);
-  --text-2xl: clamp(2.1rem, 4.1vw, 3.6rem);
-  --text-hero: clamp(2.7rem, 5.8vw, 5.3rem);
+  --text-base: 0.96875rem;
+  --text-md: 1.0625rem;
+  --text-lg: clamp(1.18rem, 1.6vw, 1.42rem);
+  --text-xl: clamp(1.5rem, 2.3vw, 2.05rem);
+  --text-2xl: clamp(1.85rem, 3.2vw, 2.75rem);
+  --text-hero: clamp(2.25rem, 4.4vw, 3.95rem);
+  --display-tracking: -0.024em;
+  --display-line: 1.08;
+  --display-weight: 400;
 
   /* Spacing & Layout */
-  --container-max: 1380px;
-  --container-narrow: 920px;
-  --gutter: clamp(1.25rem, 4vw, 4rem);
-  --section-py: clamp(4rem, 7.5vw, 7.5rem);
-  --header-h: 76px;
+  --container-max: 1360px;
+  --container-narrow: 900px;
+  --gutter: clamp(1.15rem, 3.5vw, 3.5rem);
+  --section-py: clamp(3.5rem, 6.5vw, 6.25rem);
+  --header-h: 72px;
 
-  /* Geometry — Architectural Rectilinearity (no bubbly rounded SaaS boxes) */
   --radius-none: 0px;
   --radius-xs: 2px;
   --radius-sm: 4px;
+  --btn-radius: 3px;
+  --card-radius: 4px;
+  --grain-opacity: 0.015;
 
-  /* Transitions */
   --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 180ms;
-  --dur-base: 320ms;
-  --dur-slow: 640ms;
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 560ms;
 }
 
-/* Dark Theme — Chambers at Dusk */
-[data-theme="dark"] {
+/* Modern Chambers — Light Mode */
+[data-direction="chambers"][data-theme="light"] {
+  --bg-canvas: #f7f7f5;
+  --bg-surface: #eeeeea;
+  --bg-surface-deep: #e2e2dc;
+  --bg-elevated: #ffffff;
+  --bg-ink-band: #101418;
+  --bg-ink-surface: #171c22;
+  --header-bg: rgba(247, 247, 245, 0.96);
+
+  --ink-primary: #111417;
+  --ink-secondary: #3f4750;
+  --ink-muted: #5c6570;
+  --accent-primary: #8a6630;
+  --accent-primary-hover: #6e4f22;
+  --accent-on-primary: #ffffff;
+  --accent-soft: rgba(138, 102, 48, 0.09);
+  --accent-brass: #8a6630;
+
+  --status-ok: #1f5f45;
+  --status-ok-bg: rgba(31, 95, 69, 0.09);
+  --status-warn: #875419;
+  --status-warn-bg: rgba(135, 84, 25, 0.1);
+  --status-err: #912925;
+  --status-err-bg: rgba(145, 41, 37, 0.09);
+
+  --rule-hairline: rgba(17, 20, 23, 0.11);
+  --rule-strong: rgba(17, 20, 23, 0.28);
+  --focus-ring: #8a6630;
+}
+
+/* ============================================================
+   DIRECTION 2: CIVIC BROADSHEET (Libre Baskerville + IBM Plex Sans)
+   Swiss-structured midnight navy & steel-blue institutional clarity
+   ============================================================ */
+[data-direction="broadsheet"] {
+  --bg-canvas: #091018;
+  --bg-surface: #0f1925;
+  --bg-surface-deep: #060b11;
+  --bg-elevated: #142131;
+  --bg-ink-band: #05090e;
+  --bg-ink-surface: #0e1824;
+  --header-bg: rgba(9, 16, 24, 0.95);
+
+  --ink-primary: #eef2f6;
+  --ink-secondary: #b5c3d2;
+  --ink-muted: #8294a8;
+  --ink-on-dark: #eef2f6;
+  --ink-on-dark-muted: #9eb0c3;
+
+  --accent-primary: #6fa3d6;
+  --accent-primary-hover: #8bb8e3;
+  --accent-on-primary: #071019;
+  --accent-soft: rgba(111, 163, 214, 0.14);
+  --accent-brass: #7baad8;
+  --accent-brass-light: #9ec2e4;
+
+  --rule-hairline: rgba(238, 242, 246, 0.12);
+  --rule-strong: rgba(238, 242, 246, 0.3);
+  --rule-on-dark: rgba(238, 242, 246, 0.14);
+  --focus-ring: #6fa3d6;
+
+  --font-display: "Libre Baskerville", "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans Devanagari", "Noto Sans Gurmukhi", -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-hero: clamp(2.1rem, 3.9vw, 3.45rem);
+  --display-tracking: -0.02em;
+  --display-line: 1.15;
+  --display-weight: 400;
+  --btn-radius: 0px;
+  --card-radius: 0px;
+  --grain-opacity: 0;
+}
+
+[data-direction="broadsheet"][data-theme="light"] {
+  --bg-canvas: #f5f7fa;
+  --bg-surface: #eaf0f6;
+  --bg-surface-deep: #dde5ee;
+  --bg-elevated: #ffffff;
+  --bg-ink-band: #0b1623;
+  --bg-ink-surface: #122133;
+  --header-bg: rgba(245, 247, 250, 0.96);
+
+  --ink-primary: #0f1b2b;
+  --ink-secondary: #374a60;
+  --ink-muted: #586c82;
+  --accent-primary: #1f5386;
+  --accent-primary-hover: #173f66;
+  --accent-on-primary: #ffffff;
+  --accent-soft: rgba(31, 83, 134, 0.1);
+  --accent-brass: #1f5386;
+
+  --rule-hairline: rgba(15, 27, 43, 0.13);
+  --rule-strong: rgba(15, 27, 43, 0.34);
+  --focus-ring: #1f5386;
+}
+
+/* ============================================================
+   DIRECTION 3: ARCHITECTURAL MINIMAL (Lora + Manrope)
+   Warm smoked espresso-basalt & weathered terracotta clay
+   ============================================================ */
+[data-direction="sandstone"] {
+  --bg-canvas: #12100d;
+  --bg-surface: #1b1713;
+  --bg-surface-deep: #0c0a08;
+  --bg-elevated: #221d18;
+  --bg-ink-band: #0b0907;
+  --bg-ink-surface: #16130f;
+  --header-bg: rgba(18, 16, 13, 0.94);
+
+  --ink-primary: #f4eee6;
+  --ink-secondary: #ccc0b2;
+  --ink-muted: #9c8f80;
+  --ink-on-dark: #f4eee6;
+  --ink-on-dark-muted: #b8aa99;
+
+  --accent-primary: #d07c5b;
+  --accent-primary-hover: #df9172;
+  --accent-on-primary: #12100d;
+  --accent-soft: rgba(208, 124, 91, 0.15);
+  --accent-brass: #cfb084;
+  --accent-brass-light: #e0c7a2;
+
+  --rule-hairline: rgba(244, 238, 230, 0.11);
+  --rule-strong: rgba(244, 238, 230, 0.25);
+  --rule-on-dark: rgba(244, 238, 230, 0.13);
+  --focus-ring: #d07c5b;
+
+  --font-display: "Lora", "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif;
+  --font-sans: "Manrope", "Noto Sans Devanagari", "Noto Sans Gurmukhi", -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-hero: clamp(2.25rem, 4.3vw, 3.8rem);
+  --display-tracking: -0.022em;
+  --display-line: 1.1;
+  --display-weight: 500;
+  --btn-radius: 6px;
+  --card-radius: 8px;
+  --grain-opacity: 0.02;
+}
+
+[data-direction="sandstone"][data-theme="light"] {
+  --bg-canvas: #f8f4ee;
+  --bg-surface: #eee6db;
+  --bg-surface-deep: #e2d7c8;
+  --bg-elevated: #fffdf9;
+  --bg-ink-band: #1a1510;
+  --bg-ink-surface: #231d17;
+  --header-bg: rgba(248, 244, 238, 0.96);
+
+  --ink-primary: #1d1712;
+  --ink-secondary: #4a3f35;
+  --ink-muted: #6c5f52;
+  --accent-primary: #9e4b2f;
+  --accent-primary-hover: #7e3a23;
+  --accent-on-primary: #ffffff;
+  --accent-soft: rgba(158, 75, 47, 0.1);
+  --accent-brass: #8c6438;
+
+  --rule-hairline: rgba(29, 23, 18, 0.12);
+  --rule-strong: rgba(29, 23, 18, 0.3);
+  --focus-ring: #9e4b2f;
+}
+
+/* ============================================================
+   DIRECTION 4: SOVEREIGN FOLIO (v1 PRESERVED — Cormorant + Jakarta)
+   Original mineral forest-slate, linen parchment & oxblood seal
+   ============================================================ */
+[data-direction="folio"] {
   --bg-canvas: #101513;
   --bg-surface: #171e1b;
-  --bg-surface-deep: #1e2723;
+  --bg-surface-deep: #0b0e0d;
   --bg-elevated: #1b2320;
   --bg-ink-band: #0b0e0d;
   --bg-ink-surface: #141a17;
+  --header-bg: rgba(16, 21, 19, 0.96);
 
   --ink-primary: #f1ece1;
   --ink-secondary: #cbc5b8;
@@ -89,43 +269,53 @@
 
   --accent-primary: #ca6e65;
   --accent-primary-hover: #dc857c;
+  --accent-on-primary: #101513;
   --accent-soft: rgba(202, 110, 101, 0.14);
   --accent-brass: #c9a474;
-
-  --status-ok: #78c19e;
-  --status-ok-bg: rgba(120, 193, 158, 0.14);
-  --status-warn: #e0ad6e;
-  --status-warn-bg: rgba(224, 173, 110, 0.14);
-  --status-err: #e3827d;
-  --status-err-bg: rgba(227, 130, 125, 0.14);
+  --accent-brass-light: #d7b88d;
 
   --rule-hairline: rgba(241, 236, 225, 0.14);
   --rule-strong: rgba(241, 236, 225, 0.34);
+  --rule-on-dark: rgba(242, 236, 224, 0.16);
   --focus-ring: #c9a474;
+
+  --font-display: "Cormorant Garamond", "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Gurmukhi", -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-hero: clamp(2.65rem, 5.4vw, 4.9rem);
+  --display-tracking: -0.028em;
+  --display-line: 1.02;
+  --display-weight: 500;
+  --btn-radius: 2px;
+  --card-radius: 0px;
+  --grain-opacity: 0.028;
 }
 
-/* Constrained Design-System Accent Options (set from Admin Appearance Settings) */
-[data-accent="terracotta"] {
-  --accent-primary: #93452c;
-  --accent-primary-hover: #73341f;
-  --accent-soft: rgba(147, 69, 44, 0.1);
+[data-direction="folio"][data-theme="light"] {
+  --bg-canvas: #f5f1e9;
+  --bg-surface: #ece5d8;
+  --bg-surface-deep: #e2d8c6;
+  --bg-elevated: #faf8f4;
+  --bg-ink-band: #161d1a;
+  --bg-ink-surface: #1f2824;
+  --header-bg: rgba(245, 241, 233, 0.97);
+
+  --ink-primary: #171d1a;
+  --ink-secondary: #414944;
+  --ink-muted: #5e655f;
+  --accent-primary: #7a2e2a;
+  --accent-primary-hover: #5e221f;
+  --accent-on-primary: #faf7f2;
+  --accent-soft: rgba(122, 46, 42, 0.08);
+  --accent-brass: #8c6335;
+
+  --rule-hairline: rgba(23, 29, 26, 0.14);
+  --rule-strong: rgba(23, 29, 26, 0.34);
+  --focus-ring: #7a2e2a;
 }
-[data-theme="dark"][data-accent="terracotta"] {
-  --accent-primary: #d8876a;
-}
-[data-accent="slate"] {
-  --accent-primary: #2d4d54;
-  --accent-primary-hover: #21393e;
-  --accent-soft: rgba(45, 77, 84, 0.1);
-}
-[data-theme="dark"][data-accent="slate"] {
-  --accent-primary: #7caab3;
-}
-[data-accent="bronze"] {
-  --accent-primary: #785328;
-  --accent-primary-hover: #5a3d1c;
-  --accent-soft: rgba(120, 83, 40, 0.1);
-}
-[data-theme="dark"][data-accent="bronze"] {
-  --accent-primary: #caa16c;
-}
+
+/* Optional Admin Accent Token Override (applied cleanly within Folio or Chambers) */
+[data-direction="folio"][data-accent="terracotta"][data-theme="light"] { --accent-primary: #93452c; }
+[data-direction="folio"][data-accent="slate"][data-theme="light"] { --accent-primary: #2d4d54; }
+[data-direction="folio"][data-accent="bronze"][data-theme="light"] { --accent-primary: #785328; }

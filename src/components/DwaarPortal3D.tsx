@@ -248,18 +248,23 @@ export function DwaarPortal3D() {
 
         const onResize = () => {
           if (!container || disposed) return;
-          const w = container.clientWidth || 640;
-          const h = container.clientHeight || 520;
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          if (!w || !h) return;
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h);
         };
+
+        const ro = new ResizeObserver(onResize);
+        ro.observe(container);
 
         window.addEventListener("pointermove", onPointerMove, { passive: true });
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", onResize);
 
         cleanupFns = [
+          () => ro.disconnect(),
           () => window.removeEventListener("pointermove", onPointerMove),
           () => window.removeEventListener("scroll", onScroll),
           () => window.removeEventListener("resize", onResize),

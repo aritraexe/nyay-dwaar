@@ -42,7 +42,7 @@ export function SiteHeader({
 }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -55,8 +55,15 @@ export function SiteHeader({
   }>({ services: [], articles: [], advocates: [], pages: [] });
 
   useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme");
-    setTheme(current === "dark" ? "dark" : "light");
+    const html = document.documentElement;
+    const sync = () => {
+      const current = html.getAttribute("data-theme");
+      setTheme(current === "light" ? "light" : "dark");
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
