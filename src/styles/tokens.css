@@ -1,0 +1,131 @@
+/* ============================================================
+   NYAY DWAAR — DESIGN SYSTEM TOKENS
+   Creative Direction: "The Sovereign Folio & Monolith Portal"
+   Palette: Unbleached Archival Linen · Dholpur Sandstone ·
+            Mineral Forest-Slate · Aged Bronze · Judicial Oxblood
+   ============================================================ */
+
+:root {
+  /* Light Theme — Archival Daylight */
+  --bg-canvas: #f5f1e9;
+  --bg-surface: #ece5d8;
+  --bg-surface-deep: #e2d8c6;
+  --bg-elevated: #faf8f4;
+  --bg-ink-band: #161d1a;
+  --bg-ink-surface: #1f2824;
+
+  --ink-primary: #171d1a;
+  --ink-secondary: #414944;
+  --ink-muted: #5e655f;
+  --ink-on-dark: #f2ece0;
+  --ink-on-dark-muted: #b7b2a6;
+
+  --accent-primary: #7a2e2a;       /* Judicial Oxblood Seal */
+  --accent-primary-hover: #5e221f;
+  --accent-soft: rgba(122, 46, 42, 0.08);
+  --accent-brass: #8c6335;         /* Aged Sandstone Bronze */
+  --accent-brass-light: #c8a273;
+
+  --status-ok: #285741;
+  --status-ok-bg: rgba(40, 87, 65, 0.1);
+  --status-warn: #8a561e;
+  --status-warn-bg: rgba(138, 86, 30, 0.11);
+  --status-err: #8e2824;
+  --status-err-bg: rgba(142, 40, 36, 0.1);
+
+  --rule-hairline: rgba(23, 29, 26, 0.14);
+  --rule-strong: rgba(23, 29, 26, 0.34);
+  --rule-on-dark: rgba(242, 236, 224, 0.16);
+  --focus-ring: #7a2e2a;
+
+  /* Typography Stacks (Latin + Devanagari + Gurmukhi) */
+  --font-display: "Cormorant Garamond", "Noto Serif Devanagari", "Noto Serif Gurmukhi", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Gurmukhi", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: clamp(1.25rem, 1.8vw, 1.55rem);
+  --text-xl: clamp(1.65rem, 2.8vw, 2.45rem);
+  --text-2xl: clamp(2.1rem, 4.1vw, 3.6rem);
+  --text-hero: clamp(2.7rem, 5.8vw, 5.3rem);
+
+  /* Spacing & Layout */
+  --container-max: 1380px;
+  --container-narrow: 920px;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --section-py: clamp(4rem, 7.5vw, 7.5rem);
+  --header-h: 76px;
+
+  /* Geometry — Architectural Rectilinearity (no bubbly rounded SaaS boxes) */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+
+  /* Transitions */
+  --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 640ms;
+}
+
+/* Dark Theme — Chambers at Dusk */
+[data-theme="dark"] {
+  --bg-canvas: #101513;
+  --bg-surface: #171e1b;
+  --bg-surface-deep: #1e2723;
+  --bg-elevated: #1b2320;
+  --bg-ink-band: #0b0e0d;
+  --bg-ink-surface: #141a17;
+
+  --ink-primary: #f1ece1;
+  --ink-secondary: #cbc5b8;
+  --ink-muted: #9b9588;
+  --ink-on-dark: #f4efe4;
+  --ink-on-dark-muted: #aea99d;
+
+  --accent-primary: #ca6e65;
+  --accent-primary-hover: #dc857c;
+  --accent-soft: rgba(202, 110, 101, 0.14);
+  --accent-brass: #c9a474;
+
+  --status-ok: #78c19e;
+  --status-ok-bg: rgba(120, 193, 158, 0.14);
+  --status-warn: #e0ad6e;
+  --status-warn-bg: rgba(224, 173, 110, 0.14);
+  --status-err: #e3827d;
+  --status-err-bg: rgba(227, 130, 125, 0.14);
+
+  --rule-hairline: rgba(241, 236, 225, 0.14);
+  --rule-strong: rgba(241, 236, 225, 0.34);
+  --focus-ring: #c9a474;
+}
+
+/* Constrained Design-System Accent Options (set from Admin Appearance Settings) */
+[data-accent="terracotta"] {
+  --accent-primary: #93452c;
+  --accent-primary-hover: #73341f;
+  --accent-soft: rgba(147, 69, 44, 0.1);
+}
+[data-theme="dark"][data-accent="terracotta"] {
+  --accent-primary: #d8876a;
+}
+[data-accent="slate"] {
+  --accent-primary: #2d4d54;
+  --accent-primary-hover: #21393e;
+  --accent-soft: rgba(45, 77, 84, 0.1);
+}
+[data-theme="dark"][data-accent="slate"] {
+  --accent-primary: #7caab3;
+}
+[data-accent="bronze"] {
+  --accent-primary: #785328;
+  --accent-primary-hover: #5a3d1c;
+  --accent-soft: rgba(120, 83, 40, 0.1);
+}
+[data-theme="dark"][data-accent="bronze"] {
+  --accent-primary: #caa16c;
+}

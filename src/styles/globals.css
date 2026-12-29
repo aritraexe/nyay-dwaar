@@ -1,0 +1,591 @@
+/* ============================================================
+   NYAY DWAAR — GLOBAL STYLES & BESPOKE EDITORIAL PRIMITIVES
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  transition: background-color var(--dur-base) var(--ease-architectural),
+    color var(--dur-base) var(--ease-architectural);
+}
+
+/* Subtle tactile linen paper grain texture (pure SVG data URI, zero network) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Skip link for keyboard accessibility */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 10000;
+  background: var(--accent-primary);
+  color: #fff;
+  padding: 0.65rem 1.25rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: top var(--dur-fast);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Layout Containers */
+.nd-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.nd-container-narrow {
+  width: 100%;
+  max-width: var(--container-narrow);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.nd-section {
+  padding-block: var(--section-py);
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+.nd-section-dark {
+  background-color: var(--bg-ink-band);
+  color: var(--ink-on-dark);
+  padding-block: var(--section-py);
+}
+
+.nd-section-surface {
+  background-color: var(--bg-surface);
+  padding-block: var(--section-py);
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+/* Typography Primitives */
+.nd-serif {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+}
+
+.nd-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-brass);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.15rem;
+}
+
+.nd-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background-color: currentColor;
+}
+
+.nd-h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 500;
+  line-height: 1.01;
+  letter-spacing: -0.028em;
+  margin: 0;
+}
+
+.nd-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.07;
+  letter-spacing: -0.022em;
+  margin: 0;
+}
+
+.nd-h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.nd-lead {
+  font-size: var(--text-md);
+  color: var(--ink-secondary);
+  line-height: 1.68;
+  max-width: 62ch;
+}
+
+.nd-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons — Architectural rectilinear precision */
+.nd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.86rem 1.65rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color var(--dur-fast) var(--ease-architectural),
+    color var(--dur-fast) var(--ease-architectural),
+    border-color var(--dur-fast) var(--ease-architectural),
+    transform var(--dur-fast) var(--ease-architectural);
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.nd-btn-primary {
+  background-color: var(--accent-primary);
+  color: #faf7f2;
+  border-color: var(--accent-primary);
+}
+.nd-btn-primary:hover {
+  background-color: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
+  transform: translateY(-1px);
+}
+
+.nd-btn-ink {
+  background-color: var(--ink-primary);
+  color: var(--bg-canvas);
+  border-color: var(--ink-primary);
+}
+.nd-btn-ink:hover {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #fff;
+}
+
+.nd-btn-outline {
+  background: transparent;
+  color: var(--ink-primary);
+  border-color: var(--rule-strong);
+}
+.nd-btn-outline:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.nd-btn-outline-light {
+  background: transparent;
+  color: var(--ink-on-dark);
+  border-color: rgba(242, 236, 224, 0.42);
+}
+.nd-btn-outline-light:hover {
+  background: rgba(242, 236, 224, 0.1);
+  border-color: var(--ink-on-dark);
+}
+
+.nd-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Text Link with Hairline Rule Reveal */
+.nd-link-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  position: relative;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--rule-strong);
+  transition: color var(--dur-fast), border-color var(--dur-fast), gap var(--dur-fast);
+}
+.nd-link-rule:hover {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  gap: 0.8rem;
+}
+
+/* Form Controls */
+.nd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.nd-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-primary);
+}
+
+.nd-input,
+.nd-select,
+.nd-textarea {
+  width: 100%;
+  padding: 0.82rem 1rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-elevated);
+  color: var(--ink-primary);
+  font-size: 0.95rem;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
+  min-height: 44px;
+}
+
+.nd-textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.55;
+}
+
+.nd-input:focus,
+.nd-select:focus,
+.nd-textarea:focus {
+  border-color: var(--accent-primary);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.nd-field-error {
+  font-size: 0.8rem;
+  color: var(--status-err);
+}
+
+/* Notice / Status Callout Strip */
+.nd-notice {
+  border-left: 3px solid var(--accent-brass);
+  background-color: var(--bg-surface);
+  padding: 0.95rem 1.25rem;
+  font-size: 0.87rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.nd-notice-warn {
+  border-left-color: var(--status-warn);
+  background-color: var(--status-warn-bg);
+  color: var(--ink-primary);
+}
+
+.nd-notice-ok {
+  border-left-color: var(--status-ok);
+  background-color: var(--status-ok-bg);
+  color: var(--ink-primary);
+}
+
+.nd-notice-err {
+  border-left-color: var(--status-err);
+  background-color: var(--status-err-bg);
+  color: var(--ink-primary);
+}
+
+/* Small Tag (used sparingly for genuine metadata status only) */
+.nd-meta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--rule-hairline);
+  color: var(--ink-muted);
+  border-radius: var(--radius-xs);
+}
+
+/* Breadcrumb Bar */
+.nd-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 1.5rem;
+}
+.nd-breadcrumbs a:hover {
+  color: var(--accent-primary);
+}
+
+/* Scroll Progress Hairline */
+.nd-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent-primary);
+  z-index: 1001;
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* Safe Markdown Prose */
+.nd-prose h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  font-weight: 500;
+  margin: 2.2rem 0 0.85rem;
+  line-height: 1.18;
+  color: var(--ink-primary);
+}
+.nd-prose h3 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 1.65rem 0 0.65rem;
+  color: var(--ink-primary);
+}
+.nd-prose p {
+  margin: 0 0 1.1rem;
+  color: var(--ink-secondary);
+  line-height: 1.72;
+  max-width: 72ch;
+}
+.nd-prose ul,
+.nd-prose ol {
+  margin: 0 0 1.3rem 1.35rem;
+  padding: 0;
+  color: var(--ink-secondary);
+  max-width: 70ch;
+}
+.nd-prose li {
+  margin-bottom: 0.55rem;
+  line-height: 1.65;
+}
+.nd-prose blockquote {
+  margin: 1.6rem 0;
+  padding: 1rem 1.35rem;
+  border-left: 3px solid var(--accent-primary);
+  background: var(--bg-surface);
+  font-style: italic;
+  color: var(--ink-primary);
+}
+
+/* Table Styling (responsive wrapper) */
+.nd-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--rule-hairline);
+  background: var(--bg-elevated);
+}
+
+.nd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.nd-table th {
+  text-align: left;
+  padding: 0.78rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--bg-surface);
+  white-space: nowrap;
+}
+.nd-table td {
+  padding: 0.82rem 1rem;
+  border-bottom: 1px solid var(--rule-hairline);
+  vertical-align: top;
+}
+.nd-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Subtle architectural divider animation */
+@keyframes ndFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nd-reveal {
+  animation: ndFadeUp var(--dur-slow) var(--ease-architectural) both;
+}
+
+/* Screen-reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Honeypot hidden field */
+.nd-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 35-Service Folio Index Cells (global so Next <Link> always receives rules) */
+.nd-service-cell {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.65rem;
+  border-right: 1px solid var(--rule-hairline);
+  border-bottom: 1px solid var(--rule-hairline);
+  background: transparent;
+  transition: background-color 240ms var(--ease-architectural);
+  min-width: 0;
+}
+.nd-service-cell:hover {
+  background-color: var(--bg-elevated);
+}
+.nd-service-arrow {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  transition: color 180ms ease, gap 220ms var(--ease-architectural);
+}
+.nd-service-cell:hover .nd-service-arrow {
+  color: var(--accent-primary);
+  gap: 0.75rem;
+}
+
+/* Practice Pillars Interactive Stage */
+.nd-pillars-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .nd-pillars-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Service Detail Layout & Sticky Documentation Rail */
+.nd-svc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: clamp(2.25rem, 5vw, 4.5rem);
+  align-items: start;
+}
+.nd-svc-aside {
+  position: sticky;
+  top: calc(var(--header-h) + 2rem);
+}
+@media (max-width: 920px) {
+  .nd-svc-layout {
+    grid-template-columns: 1fr;
+  }
+  .nd-svc-aside {
+    position: static;
+  }
+}
+
+/* Appointment Slot Grid */
+.nd-slot-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 270px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .nd-slot-grid {
+    grid-template-columns: 1fr;
+  }
+}

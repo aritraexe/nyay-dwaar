@@ -1,0 +1,781 @@
+// Nyay Dwaar — Production-Ready Relational Schema (SQLite Local / Portable to PostgreSQL)
+// See prisma/schema.postgres.prisma for PostgreSQL production deployment mirror.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// AUTHENTICATION, RBAC & ACCOUNTABILITY
+// ============================================================
+
+model Role {
+  id          String           @id @default(cuid())
+  key         String           @unique // SUPER_ADMIN | ADMIN | CONTENT_EDITOR | ENQUIRY_MANAGER | ADVOCATE | RECRUITMENT_MANAGER
+  name        String
+  description String
+  isSystem    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  permissions RolePermission[]
+  users       User[]
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique // e.g. "services.write", "enquiries.read", "documents.private"
+  label       String
+  group       String
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id                String               @id @default(cuid())
+  email             String               @unique
+  fullName          String
+  passwordHash      String               // scrypt:<saltHex>:<hashHex>
+  roleId            String
+  role              Role                 @relation(fields: [roleId], references: [id])
+  isActive          Boolean              @default(true)
+  mfaEnabled        Boolean              @default(false)
+  mfaSecretEnc      String?              // AES-256-GCM encrypted TOTP base32 secret
+  mfaBackupHashes   String?              // JSON array of SHA-256 hashed recovery codes
+  failedLoginCount  Int                  @default(0)
+  lockedUntil       DateTime?
+  lastLoginAt       DateTime?
+  invitedAt         DateTime?
+  inviteTokenHash   String?              @unique
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  sessions          Session[]
+  resetTokens       PasswordResetToken[]
+  assignedEnquiries Enquiry[]            @relation("AssignedEnquiries")
+  enquiryNotes      EnquiryNote[]
+  enquiryEvents     EnquiryEvent[]
+  applicationNotes  ApplicationNote[]
+  auditEvents       AuditEvent[]
+  revisions         ContentRevision[]
+  notifications     Notification[]
+  advocateProfile   Advocate?
+  appointments      Appointment[]        @relation("ManagedAppointments")
+
+  @@index([roleId])
+  @@index([isActive])
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique // SHA-256 hash of opaque HttpOnly session cookie
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mfaPassed  Boolean  @default(false)
+  ipAddress  String?
+  userAgent  String?
+  expiresAt  DateTime
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(1)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([resetAt])
+}
+
+model AuditEvent {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  actor       User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorLabel  String   // email or "system" / "public"
+  action      String   // e.g. "service.update", "auth.login", "document.download"
+  entityType  String
+  entityId    String?
+  metadata    String?  // JSON string — strictly redacted of secrets/case text/raw payment info
+  ipAddress   String?
+  severity    String   @default("INFO") // INFO | WARN | SECURITY
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorUserId])
+  @@index([entityType, entityId])
+  @@index([action])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String?   // null = broadcast to admins
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel   String    @default("IN_APP") // IN_APP | EMAIL_QUEUED
+  title     String
+  message   String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([createdAt])
+}
+
+// ============================================================
+// CENTRAL CONFIGURATION, PLACEHOLDERS & SETUP CHECKLIST
+// ============================================================
+
+model SiteSettings {
+  id                    String   @id @default("default")
+  brandName             String   @default("Nyay Dwaar")
+  brandTagline          String   @default("Gateway to Clear, Considered Legal Counsel")
+  legalEntityName       String   @default("[PLACEHOLDER: Legal Entity Name]")
+  founderInfo           String   @default("[PLACEHOLDER: Founder Profile — Pending Verification]")
+  barRegistrationNote   String   @default("[PLACEHOLDER: Bar Council Registration & Enrolment Jurisdiction]")
+  businessRegInfo       String   @default("[PLACEHOLDER: Registration / LLPIN / Firm Identification]")
+  domainUrl             String   @default("https://example-pending-domain.in")
+  primaryEmail          String   @default("[PLACEHOLDER: enquiries@domain-pending]")
+  primaryPhone          String   @default("[PLACEHOLDER: +91 XXXXX XXXXX]")
+  whatsappNumber        String   @default("") // empty disables live WhatsApp launch
+  whatsappEnabled       Boolean  @default(false)
+  whatsappDefaultMsg    String   @default("Hello Nyay Dwaar, I would like to enquire regarding scheduling a legal consultation.")
+  businessHours         String   @default("[PLACEHOLDER: Monday to Saturday, Hours Pending Confirmation]")
+  serviceableLocations  String   @default("[PLACEHOLDER: Jurisdictions & Courts Served — Pending Confirmation]")
+  socialLinksJson       String   @default("{}")
+  logoLightUrl          String   @default("/images/nyay-dwaar-mark.svg")
+  logoDarkUrl           String   @default("/images/nyay-dwaar-mark.svg")
+  defaultTheme          String   @default("light") // light | dark
+  allowThemeToggle      Boolean  @default(true)
+  bciGateEnabled        Boolean  @default(true)
+  bciComplianceMode     String   @default("STRICT") // STRICT | REVIEW_PENDING
+  productionPublishLock Boolean  @default(true) // blocks publishing incomplete placeholders to live
+  announcementEnabled   Boolean  @default(false)
+  announcementText      String   @default("")
+  enabledLocalesJson    String   @default("[\"en\",\"hi\",\"pa\"]")
+  // Consultation & Payment Config
+  consultationMode      String   @default("HYBRID") // ONLINE | IN_PERSON | HYBRID
+  defaultSlotMinutes    Int      @default(45)
+  defaultTimezone       String   @default("Asia/Kolkata")
+  minAdvanceHours       Int      @default(4)
+  maxAdvanceDays        Int      @default(30)
+  bookingBufferMinutes  Int      @default(15)
+  paymentMode           String   @default("DISABLED") // DISABLED | SANDBOX | RAZORPAY
+  consultationFeeInr    Int      @default(0) // 0 = fee not yet confirmed / complimentary initial review
+  cancellationPolicy    String   @default("[PLACEHOLDER: Cancellation & Refund Terms — Pending Counsel Approval]")
+  razorpayKeyId         String?  // Public key only; secret must live in env RAZORPAY_KEY_SECRET
+  // Appearance Constraints
+  accentToken           String   @default("oxblood") // oxblood | terracotta | slate | bronze (design-system guarded)
+  // Retention & Privacy
+  enquiryRetentionDays  Int      @default(730)
+  applicantRetentionDays Int     @default(365)
+  updatedAt             DateTime @updatedAt
+}
+
+model SetupChecklistItem {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  category    String    // BRAND | LEGAL | CONTACT | TEAM | CONSULTATION | PAYMENTS | COMPLIANCE | DEPLOYMENT
+  title       String
+  description String
+  isRequired  Boolean   @default(true)
+  isCompleted Boolean   @default(false)
+  adminRoute  String
+  verifiedBy  String?
+  completedAt DateTime?
+  sortOrder   Int       @default(0)
+  updatedAt   DateTime  @updatedAt
+
+  @@index([category, sortOrder])
+}
+
+model OfficeLocation {
+  id            String   @id @default(cuid())
+  label         String
+  city          String
+  state         String
+  addressLine   String
+  postalCode    String   @default("")
+  phone         String   @default("")
+  email         String   @default("")
+  hours         String   @default("")
+  isPlaceholder Boolean  @default(true)
+  isPublished   Boolean  @default(false)
+  isPrimary     Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// ============================================================
+// MEDIA LIBRARY & PRIVATE DOCUMENTS
+// ============================================================
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  filename     String
+  storageKey   String   @unique
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  altText      String   @default("")
+  caption      String   @default("")
+  category     String   @default("GENERAL") // BRAND | HERO | SERVICE | EDITORIAL | TEAM | GENERAL
+  originSource String   @default("GENERATED_ORIGINAL") // GENERATED_ORIGINAL | CLIENT_UPLOAD | LICENSED
+  licenseNote  String   @default("Original asset — safe for provisional use; replace with official photography before launch.")
+  isProvisional Boolean @default(true)
+  publicUrl    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([category])
+}
+
+model PrivateDocument {
+  id               String             @id @default(cuid())
+  originalName     String
+  storageKey       String             @unique
+  mimeType         String
+  sizeBytes        Int
+  sha256Hash       String
+  purpose          String             @default("CAREER_RESUME") // CAREER_RESUME | SUPPORTING_DOC | ENQUIRY_DOC
+  retentionUntil   DateTime?
+  createdAt        DateTime           @default(now())
+  careerResumeFor  CareerApplication? @relation("ApplicationResume")
+  careerSupportFor CareerApplication? @relation("ApplicationSupport")
+}
+
+// ============================================================
+// CMS: PAGES, NAVIGATION, SECTIONS, REVISIONS, SEO, REDIRECTS
+// ============================================================
+
+model Page {
+  id              String   @id @default(cuid())
+  slug            String   @unique // "home", "about", "philosophy", "why-choose-us", "privacy-policy", "terms", "disclaimer", "faq", "contact", etc.
+  title           String
+  subtitle        String   @default("")
+  bodyMarkdown    String   @default("")
+  sectionsJson    String   @default("[]") // Structured ordered content blocks
+  status          String   @default("PUBLISHED") // DRAFT | PUBLISHED | ARCHIVED
+  needsLegalReview Boolean @default(false)
+  legalReviewedAt DateTime?
+  seoTitle        String   @default("")
+  seoDescription  String   @default("")
+  canonicalUrl    String   @default("")
+  ogImageUrl      String   @default("/images/hero-dwaar-courtyard.jpg")
+  noIndex         Boolean  @default(false)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model NavigationItem {
+  id          String  @id @default(cuid())
+  menu        String  // HEADER | FOOTER_PRACTICE | FOOTER_CHAMBERS | FOOTER_LEGAL
+  label       String
+  href        String
+  parentId    String?
+  sortOrder   Int     @default(0)
+  isVisible   Boolean @default(true)
+  isExternal  Boolean @default(false)
+
+  @@index([menu, sortOrder])
+}
+
+model ContentRevision {
+  id           String   @id @default(cuid())
+  entityType   String   // PAGE | SERVICE | ARTICLE | ADVOCATE | TRANSLATION
+  entityId     String
+  version      Int      @default(1)
+  snapshotJson String
+  summary      String   @default("")
+  authorUserId String?
+  author       User?    @relation(fields: [authorUserId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+}
+
+model RedirectRule {
+  id          String   @id @default(cuid())
+  sourcePath  String   @unique
+  targetPath  String
+  statusCode  Int      @default(301) // 301 | 302
+  isActive    Boolean  @default(true)
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================================
+// LEGAL SERVICES CATALOGUE (35 INITIAL + UNLIMITED EXPANSION)
+// ============================================================
+
+model ServiceCategory {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  name        String
+  description String
+  editorialImage String      @default("/images/pillars-litigation-hall.jpg")
+  sortOrder   Int            @default(0)
+  isPublished Boolean        @default(true)
+  services    LegalService[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([sortOrder])
+}
+
+model LegalService {
+  id                  String            @id @default(cuid())
+  slug                String            @unique
+  code                String            @default("") // e.g. "ND-01"
+  title               String
+  shortSummary        String
+  overview            String
+  categoryId          String
+  category            ServiceCategory   @relation(fields: [categoryId], references: [id])
+  layoutVariant       String            @default("CHAMBER") // CHAMBER | BRIEF | PROCEDURAL | ADVISORY
+  scopeItemsJson      String            @default("[]") // string[]
+  situationsJson      String            @default("[]") // string[]
+  processStepsJson    String            @default("[]") // { step, title, detail }[]
+  documentsJson       String            @default("[]") // string[]
+  statutesJson        String            @default("[]") // { act, note, transitionNote? }[]
+  jurisdictionNote    String            @default("")
+  relatedSlugsJson    String            @default("[]") // string[]
+  heroImageUrl        String            @default("/images/pillars-litigation-hall.jpg")
+  isFeatured          Boolean           @default(false)
+  status              String            @default("PUBLISHED") // DRAFT | PUBLISHED | ARCHIVED
+  needsLegalReview    Boolean           @default(true)
+  legalReviewedAt     DateTime?
+  legalReviewerNote   String            @default("")
+  seoTitle            String            @default("")
+  seoDescription      String            @default("")
+  sortOrder           Int               @default(0)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  advocates           AdvocateService[]
+  faqs                Faq[]
+  enquiries           Enquiry[]
+  appointments        Appointment[]
+
+  @@index([categoryId, sortOrder])
+  @@index([status])
+}
+
+// ============================================================
+// TEAM & ADVOCATES DIRECTORY
+// ============================================================
+
+model Advocate {
+  id                 String            @id @default(cuid())
+  slug               String            @unique
+  userId             String?           @unique
+  user               User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName           String
+  roleType           String            @default("ADVOCATE") // FOUNDER | PARTNER | ADVOCATE | CONSULTANT | RESEARCHER | ADMIN_TEAM
+  designation        String
+  qualifications     String            @default("")
+  enrolmentNumber    String            @default("") // Never publish invented numbers
+  barAssociation     String            @default("")
+  experienceSummary  String            @default("")
+  languagesJson      String            @default("[\"English\"]")
+  biography          String            @default("")
+  photoUrl           String            @default("") // empty renders dignified monogram plate
+  isProvisional      Boolean           @default(true)
+  isVerified         Boolean           @default(false)
+  isPublished        Boolean           @default(false) // Provisional profiles stay unpublished unless explicitly toggled; shown as placeholder slot when requested
+  showAsSlotOnSite   Boolean           @default(true)
+  consultationActive Boolean           @default(false)
+  sortOrder          Int               @default(0)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  services           AdvocateService[]
+  articles           Article[]
+  appointments       Appointment[]
+  availabilityRules  AvailabilityRule[]
+
+  @@index([roleType, sortOrder])
+  @@index([isPublished])
+}
+
+model AdvocateService {
+  advocateId String
+  serviceId  String
+  advocate   Advocate     @relation(fields: [advocateId], references: [id], onDelete: Cascade)
+  service    LegalService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([advocateId, serviceId])
+}
+
+// ============================================================
+// FAQs & LEGAL KNOWLEDGE CENTRE
+// ============================================================
+
+model Faq {
+  id          String        @id @default(cuid())
+  question    String
+  answer      String
+  scope       String        @default("GENERAL") // GENERAL | SERVICE | CONSULTATION | COMPLIANCE
+  serviceId   String?
+  service     LegalService? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  sortOrder   Int           @default(0)
+  isPublished Boolean       @default(true)
+  needsLegalReview Boolean  @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([scope, sortOrder])
+  @@index([serviceId])
+}
+
+model ArticleCategory {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String    @default("")
+  articles    Article[]
+}
+
+model Article {
+  id                String          @id @default(cuid())
+  slug              String          @unique
+  title             String
+  excerpt           String
+  contentMarkdown   String
+  kind              String          @default("EDUCATIONAL") // EDUCATIONAL | LEGAL_UPDATE | GUIDE
+  categoryId        String
+  category          ArticleCategory @relation(fields: [categoryId], references: [id])
+  tagsJson          String          @default("[]")
+  relatedServiceSlugsJson String    @default("[]")
+  authorAdvocateId  String?
+  authorAdvocate    Advocate?       @relation(fields: [authorAdvocateId], references: [id], onDelete: SetNull)
+  authorDisplay     String          @default("Nyay Dwaar Editorial Desk — Pending Advocate Review")
+  coverImageUrl     String          @default("/images/knowledge-editorial-stone.jpg")
+  readingMinutes    Int             @default(5)
+  status            String          @default("PUBLISHED") // DRAFT | SCHEDULED | PUBLISHED | ARCHIVED
+  isFeatured        Boolean         @default(false)
+  needsLegalReview  Boolean         @default(true)
+  publishedAt       DateTime?
+  revisedAt         DateTime?
+  seoTitle          String          @default("")
+  seoDescription    String          @default("")
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+}
+
+// ============================================================
+// MULTILINGUAL TRANSLATIONS (EN / HI / PA)
+// ============================================================
+
+model Translation {
+  id              String    @id @default(cuid())
+  entityType      String    // SERVICE | PAGE | CATEGORY | FAQ | ARTICLE | SITE
+  entityId        String
+  locale          String    // hi | pa | en
+  fieldKey        String    // title | shortSummary | overview | seoTitle | etc.
+  value           String
+  status          String    @default("DRAFT_PENDING_REVIEW") // COMPLETE | INCOMPLETE | DRAFT_PENDING_REVIEW | APPROVED | NEEDS_UPDATE
+  reviewedByLabel String?
+  reviewedAt      DateTime?
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([entityType, entityId, locale, fieldKey])
+  @@index([locale, status])
+}
+
+// ============================================================
+// ENQUIRIES CRM
+// ============================================================
+
+model Enquiry {
+  id              String         @id @default(cuid())
+  referenceNumber String         @unique // e.g. "ND-ENQ-2026-AB12CD"
+  sourceType      String         @default("CONTACT") // CONTACT | SERVICE | CONSULTATION | QUICK_CALLBACK
+  serviceId       String?
+  service         LegalService?  @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  fullName        String
+  email           String
+  phone           String         @default("")
+  preferredLocale String         @default("en")
+  subject         String
+  message         String
+  preferredContact String        @default("EMAIL") // EMAIL | PHONE | ONLINE
+  city            String         @default("")
+  consentGiven    Boolean        @default(true)
+  status          String         @default("NEW") // NEW | IN_REVIEW | CONTACTED | SCHEDULED | RESOLVED | CLOSED | ARCHIVED
+  priority        String         @default("NORMAL") // LOW | NORMAL | HIGH
+  assignedUserId  String?
+  assignedUser    User?          @relation("AssignedEnquiries", fields: [assignedUserId], references: [id], onDelete: SetNull)
+  followUpDate    DateTime?
+  isDemoData      Boolean        @default(false)
+  retentionUntil  DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  notes           EnquiryNote[]
+  events          EnquiryEvent[]
+
+  @@index([status, createdAt])
+  @@index([serviceId])
+  @@index([assignedUserId])
+}
+
+model EnquiryNote {
+  id         String   @id @default(cuid())
+  enquiryId  String
+  enquiry    Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@index([enquiryId, createdAt])
+}
+
+model EnquiryEvent {
+  id        String   @id @default(cuid())
+  enquiryId String
+  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  eventType String   // CREATED | STATUS_CHANGE | ASSIGNED | NOTE_ADDED | FOLLOW_UP
+  detail    String
+  createdAt DateTime @default(now())
+
+  @@index([enquiryId, createdAt])
+}
+
+// ============================================================
+// APPOINTMENTS, AVAILABILITY & DOUBLE-BOOKING PREVENTION
+// ============================================================
+
+model AvailabilityRule {
+  id          String    @id @default(cuid())
+  advocateId  String?   // null = general pool availability
+  advocate    Advocate? @relation(fields: [advocateId], references: [id], onDelete: Cascade)
+  dayOfWeek   Int       // 0 = Sunday .. 6 = Saturday
+  startTime   String    // "10:00"
+  endTime     String    // "18:00"
+  slotMinutes Int       @default(45)
+  mode        String    @default("HYBRID") // ONLINE | IN_PERSON | HYBRID
+  isActive    Boolean   @default(true)
+
+  @@index([advocateId, dayOfWeek])
+}
+
+model AvailabilityException {
+  id        String   @id @default(cuid())
+  dateIso   String   // "YYYY-MM-DD"
+  isClosed  Boolean  @default(true)
+  reason    String   @default("")
+  startTime String?
+  endTime   String?
+  createdAt DateTime @default(now())
+
+  @@index([dateIso])
+}
+
+model Appointment {
+  id               String               @id @default(cuid())
+  referenceNumber  String               @unique // e.g. "ND-APT-2026-XY89ZW"
+  mode             String               @default("ONLINE") // ONLINE | IN_PERSON
+  serviceId        String?
+  service          LegalService?        @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  advocateId       String?
+  advocate         Advocate?            @relation(fields: [advocateId], references: [id], onDelete: SetNull)
+  managedByUserId  String?
+  managedBy        User?                @relation("ManagedAppointments", fields: [managedByUserId], references: [id], onDelete: SetNull)
+  clientName       String
+  clientEmail      String
+  clientPhone      String               @default("")
+  clientCity       String               @default("")
+  matterSummary    String               @default("")
+  slotStartIso     String               // Canonical UTC ISO timestamp rounded to minute
+  slotEndIso       String
+  durationMinutes  Int                  @default(45)
+  timezone         String               @default("Asia/Kolkata")
+  // Concurrency-safe unique constraint: set only while status is active (PENDING_PAYMENT/CONFIRMED/REQUESTED).
+  // Cleared to NULL on CANCELLED or COMPLETED so the slot can be re-booked.
+  activeSlotKey    String?              @unique
+  status           String               @default("REQUESTED") // REQUESTED | PENDING_PAYMENT | CONFIRMED | RESCHEDULED | CANCELLED | COMPLETED | NO_SHOW
+  paymentStatus    String               @default("NOT_REQUIRED") // NOT_REQUIRED | PENDING | PAID | FAILED | REFUNDED
+  feeInr           Int                  @default(0)
+  cancellationTokenHash String          @unique
+  cancellationReason String             @default("")
+  meetingLinkNote  String               @default("")
+  createdByAdmin   Boolean              @default(false)
+  isDemoData       Boolean              @default(false)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  payments         PaymentTransaction[]
+
+  @@index([slotStartIso])
+  @@index([status, createdAt])
+  @@index([advocateId])
+}
+
+// ============================================================
+// PAYMENTS & VERIFIED WEBHOOKS
+// ============================================================
+
+model PaymentTransaction {
+  id                String      @id @default(cuid())
+  referenceNumber   String      @unique // internal "ND-PAY-..."
+  idempotencyKey    String      @unique
+  appointmentId     String
+  appointment       Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  provider          String      // SANDBOX | RAZORPAY
+  mode              String      // SANDBOX | LIVE
+  providerOrderId   String?     @unique
+  providerPaymentId String?     @unique
+  amountPaise       Int
+  currency          String      @default("INR")
+  status            String      @default("CREATED") // CREATED | AUTHORIZED | CAPTURED | FAILED | REFUNDED
+  failureReason     String?
+  refundReference   String?
+  refundedAt        DateTime?
+  verifiedAt        DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([appointmentId])
+  @@index([status, createdAt])
+}
+
+model WebhookEvent {
+  id              String   @id @default(cuid())
+  provider        String
+  eventId         String   @unique
+  eventType       String
+  signatureValid  Boolean
+  processed       Boolean  @default(false)
+  payloadRedacted String   @default("{}")
+  receivedAt      DateTime @default(now())
+
+  @@index([provider, receivedAt])
+}
+
+// ============================================================
+// CAREERS & RECRUITMENT
+// ============================================================
+
+model CareerOpportunity {
+  id                String              @id @default(cuid())
+  slug              String              @unique
+  title             String
+  department        String
+  employmentType    String              @default("FULL_TIME") // FULL_TIME | INTERNSHIP | RESEARCH_FELLOW | CONTRACT
+  location          String              @default("[PLACEHOLDER: Location Pending Confirmation]")
+  experienceReq     String              @default("")
+  summary           String
+  description       String
+  responsibilitiesJson String           @default("[]")
+  requirementsJson  String              @default("[]")
+  applicationDeadline DateTime?
+  requireCoverLetter Boolean            @default(false)
+  requireSupportingDoc Boolean          @default(false)
+  isPlaceholder     Boolean             @default(true)
+  status            String              @default("DRAFT") // DRAFT | PUBLISHED | CLOSED | ARCHIVED
+  sortOrder         Int                 @default(0)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  applications      CareerApplication[]
+
+  @@index([status, sortOrder])
+}
+
+model CareerApplication {
+  id                 String            @id @default(cuid())
+  referenceNumber    String            @unique
+  opportunityId      String
+  opportunity        CareerOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  fullName           String
+  email              String
+  phone              String            @default("")
+  currentLocation    String            @default("")
+  barEnrolmentInfo   String            @default("")
+  coverLetter        String            @default("")
+  resumeDocId        String            @unique
+  resumeDoc          PrivateDocument   @relation("ApplicationResume", fields: [resumeDocId], references: [id])
+  supportingDocId    String?           @unique
+  supportingDoc      PrivateDocument?  @relation("ApplicationSupport", fields: [supportingDocId], references: [id])
+  status             String            @default("RECEIVED") // RECEIVED | SCREENING | SHORTLISTED | INTERVIEW | OFFERED | REJECTED | ARCHIVED
+  interviewScheduledAt DateTime?
+  interviewNote      String            @default("")
+  consentGiven       Boolean           @default(true)
+  isDemoData         Boolean           @default(false)
+  retentionUntil     DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  notes              ApplicationNote[]
+
+  @@index([opportunityId, status])
+  @@index([createdAt])
+}
+
+model ApplicationNote {
+  id            String            @id @default(cuid())
+  applicationId String
+  application   CareerApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  authorId      String?
+  author        User?             @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName    String
+  content       String
+  createdAt     DateTime          @default(now())
+}
+
+// ============================================================
+// PRIVACY-CONSCIOUS FIRST-PARTY ANALYTICS
+// ============================================================
+
+model AnalyticsEvent {
+  id         String   @id @default(cuid())
+  eventName  String   // PAGE_VIEW | SERVICE_VIEW | SEARCH_QUERY | ENQUIRY_SUBMITTED | APPOINTMENT_BOOKED | CAREER_APPLIED
+  path       String
+  locale     String   @default("en")
+  entitySlug String?
+  metaJson   String?  // strictly no PII / no case text
+  dayBucket  String   // "YYYY-MM-DD"
+  createdAt  DateTime @default(now())
+
+  @@index([eventName, dayBucket])
+  @@index([entitySlug])
+}

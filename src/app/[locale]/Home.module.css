@@ -1,0 +1,141 @@
+.heroSection {
+  position: relative;
+  border-bottom: 1px solid var(--rule-hairline);
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  overflow: hidden;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: center;
+  min-height: min(640px, 78vh);
+}
+
+@media (max-width: 960px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+}
+
+.heroStageWrap {
+  position: relative;
+  height: clamp(340px, 48vw, 560px);
+  border: 1px solid var(--rule-hairline);
+  background: radial-gradient(circle at 50% 42%, rgba(200, 162, 115, 0.16), transparent 68%),
+    var(--bg-surface);
+  overflow: hidden;
+}
+
+.heroStageCorner {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 1rem;
+  right: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.heroMetaStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--rule-hairline);
+  margin-top: clamp(2.25rem, 4vw, 3.25rem);
+  padding-top: 1.4rem;
+  gap: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .heroMetaStrip {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+.archBanner {
+  position: relative;
+  width: 100%;
+  height: clamp(260px, 38vw, 460px);
+  overflow: hidden;
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+.archBanner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+}
+
+.archBannerScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 21, 19, 0.78) 0%,
+    rgba(16, 21, 19, 0.36) 55%,
+    rgba(16, 21, 19, 0.12) 100%
+  );
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+.approachGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .approachGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.principleRow {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 1rem;
+  padding-block: 1.35rem;
+  border-top: 1px solid var(--rule-hairline);
+}
+.principleRow:last-child {
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+.articlesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(1.75rem, 4vw, 3.25rem);
+}
+
+@media (max-width: 900px) {
+  .articlesGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.consultBand {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .consultBand {
+    grid-template-columns: 1fr;
+  }
+}

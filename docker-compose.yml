@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nyaydwaar
+      POSTGRES_USER: nyaydwaar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_STRONG_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nyaydwaar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://nyaydwaar:${POSTGRES_PASSWORD:-CHANGE_ME_STRONG_PASSWORD}@postgres:5432/nyaydwaar?schema=public
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+      COOKIE_SECURE: "true"
+      STORAGE_ROOT: /app/storage
+      PAYMENT_PROVIDER_DEFAULT: DISABLED
+    ports:
+      - "3000:3000"
+    volumes:
+      - appstorage:/app/storage
+
+volumes:
+  pgdata:
+  appstorage:
