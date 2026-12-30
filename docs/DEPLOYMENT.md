@@ -19,12 +19,16 @@ Copy `.env.example` to `.env` and populate securely:
 - `PAYMENT_PROVIDER_DEFAULT="DISABLED"` — Only change after commercial & compliance approval
 
 ## 3. PostgreSQL Setup & Migration
+Set `DATABASE_URL` to the PostgreSQL connection URI before building. `npm run build`
+automatically generates Prisma Client from the PostgreSQL schema when it sees a
+`postgres://` or `postgresql://` URL. For manual generation:
 ```bash
-cp prisma/schema.postgres.prisma prisma/schema.prisma
-npx prisma generate
-npx prisma migrate deploy
-npm run db:seed
+npx prisma generate --schema=prisma/schema.postgres.prisma
 ```
+
+The checked-in migration history currently targets SQLite. Create and review a
+PostgreSQL migration history before running `prisma migrate deploy` against a
+PostgreSQL database.
 
 ## 4. Safe Initial Super Administrator Bootstrap
 Never use default passwords. Provision the first Super Admin via CLI:
