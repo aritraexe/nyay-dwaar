@@ -1,5 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { platform } from "node:os";
+import nextEnv from "@next/env";
+
+nextEnv.loadEnvConfig(process.cwd());
 
 const databaseUrl = process.env.DATABASE_URL ?? "file:./dev.db";
 const normalizedUrl = databaseUrl.toLowerCase();
