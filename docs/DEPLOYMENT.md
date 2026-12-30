@@ -26,9 +26,15 @@ automatically generates Prisma Client from the PostgreSQL schema when it sees a
 npx prisma generate --schema=prisma/schema.postgres.prisma
 ```
 
-The checked-in migration history currently targets SQLite. Create and review a
-PostgreSQL migration history before running `prisma migrate deploy` against a
-PostgreSQL database.
+The checked-in migration history currently targets SQLite. For a **new, empty**
+PostgreSQL database, initialize the tables and seed the initial content once:
+```bash
+npm run db:setup:postgres
+```
+
+Run this with the production `DATABASE_URL` set. Do not use `db push` against an
+existing database; create and review PostgreSQL migrations for ongoing schema
+changes.
 
 ## 4. Safe Initial Super Administrator Bootstrap
 Never use default passwords. Provision the first Super Admin via CLI:

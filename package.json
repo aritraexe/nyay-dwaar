@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate deploy",
+    "db:setup:postgres": "prisma db push --schema=prisma/schema.postgres.prisma && npm run db:seed",
     "db:seed": "tsx prisma/seed.ts",
     "db:bootstrap-admin": "tsx prisma/bootstrap-admin.ts",
     "test": "vitest run"

@@ -4,6 +4,8 @@ import "@/styles/globals.css";
 import { getPublicSiteSettings } from "@/lib/queries";
 import { DEFAULT_DIRECTION } from "@/lib/directions";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: {
     default: "Nyay Dwaar — Legal Services, Consultation & Knowledge Platform",
